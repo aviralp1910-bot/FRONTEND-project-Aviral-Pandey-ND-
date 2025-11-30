@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Frontend Engineering — Test Portal</title>
+  <style>
+    :root{
+      --bg-1: #f3f6f9;
+      --bg-2: #e9eef5;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #5b8def;
+      --green: #10b981;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --glass: rgba(255,255,255,0.6);
+      --text: #0f172a;
+    }
+    body{font-family: Inter, system-ui, Arial; margin:0; background:linear-gradient(180deg,var(--bg-1),var(--bg-2)); color:var(--text);}
+    .dark{--bg-1:#0b1220;--bg-2:#081022;--card:#071023;--muted:#b9c7d3;--accent:#4f9cff;--glass:rgba(255,255,255,0.02);--text:#e6eef7}
+
+    .container{max-width:1100px;margin:36px auto;padding:20px}
+    .home-card{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:48px;border-radius:14px;background:linear-gradient(135deg,rgba(255,255,255,0.6),rgba(255,255,255,0.2));box-shadow:0 6px 24px rgba(2,6,23,0.08)}
+    .dark .home-card{background:linear-gradient(135deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01))}
+    .paper-info{margin-bottom:20px;text-align:center}
+    .paper-info h2{margin:6px 0;font-size:20px}
+    .paper-meta{font-size:14px;color:var(--muted)}
+    .start-btn{background:linear-gradient(90deg,var(--accent),#2f7be6);color:white;border:none;padding:20px 46px;border-radius:10px;font-size:20px;cursor:pointer;box-shadow:0 10px 30px rgba(79,140,255,0.18)}
+    .top-controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .theme-toggle{border:1px solid rgba(0,0,0,0.06);padding:8px 12px;border-radius:8px;cursor:pointer;background:var(--card)}
+
+    
+    .opt, .opt div, .btn, .theme-toggle, .paper-meta, .question-num, .qtxt, .cell { color: var(--text); }
+    .opt{background:var(--card);border:1px solid rgba(0,0,0,0.06);padding:12px;border-radius:8px}
+    .opt div{color:var(--text) !important;font-size:15px}
+    .opt input{margin-right:10px}
+    .btn.secondary{background:transparent;border:1px solid rgba(0,0,0,0.08);color:var(--text)}
+    .btn{background:var(--card);color:var(--text)}
+    .dark .opt{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04)}
+    .dark .btn.secondary{border-color:rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);color:var(--text)}
+    .dark .theme-toggle{border-color:rgba(255,255,255,0.06);background:var(--card)}
+
+    .test-wrapper{display:flex;gap:18px}
+    .left-pane{flex:1;background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(2,6,23,0.06)}
+    .right-pane{width:300px;background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(2,6,23,0.06);position:relative}
+    .question-num{font-weight:600;margin-bottom:6px}
+    .qtxt{font-size:18px;margin:12px 0}
+    .options{display:flex;flex-direction:column;gap:10px}
+    .opt{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.04);cursor:pointer}
+    .opt input{transform:scale(1.15)}
+    .controls{display:flex;gap:8px;margin-top:14px}
+    .btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid rgba(0,0,0,0.08)}
+
+    .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+    .cell{height:36px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid rgba(0,0,0,0.06);cursor:pointer}
+    .cell.answered{background:var(--green);color:white}
+    .cell.unanswered{background:var(--red);color:white}
+    .cell.review{background:transparent;border:2px dashed var(--purple);color:var(--purple)}
+    .cell.current{outline:3px solid rgba(79,140,255,0.14)}
+
+    .counts{display:flex;gap:12px;margin-top:12px;align-items:center}
+    .count{display:flex;gap:8px;align-items:center}
+    .legend{width:16px;height:16px;border-radius:4px}
+
+    .timer{position:fixed;top:18px;right:18px;background:var(--card);padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px rgba(2,6,23,0.08)}
+
+    .toggle-sidebar{position:absolute;left:-20px;top:12px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);box-shadow:0 8px 18px rgba(2,6,23,0.06);cursor:pointer}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.5);display:flex;align-items:center;justify-content:center}
+    .modal{width:720px;background:var(--card);padding:20px;border-radius:12px}
+
+    #analysisArea, #improveArea{color:var(--text);background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.2));padding:12px;border-radius:8px;margin-top:12px}
+    .dark #analysisArea, .dark #improveArea{background:linear-gradient(180deg,#07101a,#071427);color:var(--text)}
+    #analysisArea div, #improveArea div{color:var(--text)}
+
+    #resultsArea.home-card{padding:28px;background:linear-gradient(90deg,#fff5f6,#f2f7ff);} 
+    .dark #resultsArea.home-card{background:linear-gradient(90deg,#07121a,#071427);} 
+    #resultsArea.results-good{background:linear-gradient(90deg, #e6fff3, #dff6ff);} 
+    #resultsArea.results-mid{background:linear-gradient(90deg, #fff7e6, #f4f8ff);} 
+    #resultsArea.results-bad{background:linear-gradient(90deg, #fff0f0, #f0f4ff);} 
+    .dark #resultsArea.results-good{background:linear-gradient(90deg,#083226,#072b2a);} 
+    .dark #resultsArea.results-mid{background:linear-gradient(90deg,#2a1f12,#112027);} 
+    .dark #resultsArea.results-bad{background:linear-gradient(90deg,#301018,#12121a);} 
+    #resultsArea .score-text, #resultsArea .score-msg { color: var(--text); }
+    .emoji{font-size:80px;display:inline-block;transition:transform .45s ease}
+    .emoji.happy{animation:pop 1s ease infinite}
+    .emoji.sad{animation:shake .9s ease infinite}
+    .emoji.improve{animation:pulse 1.2s ease infinite}
+
+    @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+    @keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}75%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+    .confetti-piece{position:fixed;z-index:9999;pointer-events:none;width:10px;height:16px;opacity:0.95;border-radius:2px}
+
+    .results{padding:18px}
+    .emoji{font-size:64px}
+
+    @media(max-width:980px){.test-wrapper{flex-direction:column}.right-pane{width:100%}.grid{grid-template-columns:repeat(7,1fr);}}
+  </style>
+</head>
+<body>
+  <div class="timer" id="globalTimer" style="display:none">Time Left: <span id="timeLeft">45:00</span></div>
+
+  <div class="container">
+    <div class="top-controls">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="font-weight:700">Frontend Engineering — Test</div>
+        <div class="paper-meta" id="headerDate"></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="theme-toggle" id="themeToggle">Toggle Theme</button>
+        <div style="font-size:14px;color:var(--muted);">Duration: <strong>45 minutes</strong></div>
+      </div>
+    </div>
+
+    <div class="home-card" id="homeView">
+      <div class="paper-info">
+        <h2>Frontend Engineering — Term Paper</h2>
+        <div class="paper-meta" id="paperDate">Date & Time: --</div>
+        <div class="paper-meta">Duration: 45 minutes • 15 questions</div>
+      </div>
+      <button class="start-btn" id="startTest">Start Test</button>
+    </div>
+
+    <div id="testArea" style="display:none;margin-top:20px">
+      <div class="test-wrapper">
+        <div class="left-pane" id="leftPane">
+          <div class="question-num" id="qIndicator">Question 1 of 15</div>
+          <div class="qtxt" id="qText">Question text</div>
+          <div class="options" id="options"></div>
+
+          <div class="controls">
+            <button class="btn secondary" id="prevBtn">Previous</button>
+            <button class="btn" id="saveBtn">Save & Next</button>
+            <button class="btn secondary" id="markBtn">Mark for Review</button>
+            <button class="btn secondary" id="nextBtn">Next</button>
+            <button class="btn" id="submitBtn" style="margin-left:auto;background:#ef4444;color:white">Submit</button>
+          </div>
+        </div>
+
+        <div class="right-pane" id="rightPane">
+          <div class="toggle-sidebar" id="toggleSidebar" title="Hide/Show">
+            <span id="toggleArrow">❮</span>
+          </div>
+          <div style="font-weight:700">Question Palette</div>
+          <div class="counts">
+            <div class="count"><div class="legend" style="background:var(--green)"></div> <div>Answered</div></div>
+            <div class="count"><div class="legend" style="background:var(--red)"></div> <div>Unanswered</div></div>
+            <div class="count"><div class="legend" style="border:2px dashed var(--purple);background:transparent"></div> <div>Review</div></div>
+          </div>
+          <div class="grid" id="qGrid"></div>
+          <div style="margin-top:12px">Done: <span id="doneCount">0</span> / 15</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalRoot"></div>
+
+    <div id="resultsArea" style="display:none;margin-top:20px" class="home-card">
+      <div class="results">
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="emoji" id="resultEmoji">🎉</div>
+          <div>
+            <div style="font-size:22px;font-weight:700" id="scoreText">You scored 0 / 100</div>
+            <div id="scoreMsg" style="color:var(--muted)"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn" id="analysisBtn">Check Analysis</button>
+          <button class="btn" id="reattemptBtn">Reattempt Test</button>
+          <button class="btn secondary" id="improveBtn">How to Improve</button>
+        </div>
+
+        <div id="analysisArea" style="margin-top:14px;display:none"></div>
+        <div id="improveArea" style="margin-top:14px;display:none"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const quiz = [
+      {id:1, q:"What does 'DOM' stand for in web development?", opts:["Document Object Model","Data Object Model","Dynamic Object Model","Document Oriented Model"], type:'single', ans:0, explain:'DOM stands for Document Object Model.'},
+      {id:2, q:"Which HTML tag is used to include JavaScript?", opts:["<script>","<js>","<javascript>","<code>"], type:'single', ans:0, explain:'Use <script> to include JS.'},
+      {id:3, q:"Which CSS property controls layout direction?", opts:["flex-direction","align-items","justify-content","position"], type:'single', ans:0, explain:'flex-direction sets row/column.'},
+      {id:4, q:"Which method converts JSON string to object?", opts:["JSON.parse()","JSON.stringify()","Object.fromJSON()","parseJSON()"], type:'single', ans:0, explain:'Use JSON.parse to parse JSON strings.'},
+      {id:5, q:"Which of these is NOT a CSS preprocessor?", opts:["Sass","Less","Stylus","Babel"], type:'single', ans:3, explain:'Babel is a JS compiler/transpiler.'},
+      {id:6, q:"Which HTML attribute references external CSS?", opts:["rel","src","href","type"], type:'single', ans:0, explain:'Use <link rel="stylesheet" href=...>'},
+      {id:7, q:"Which event fires when a page finishes loading?", opts:["load","DOMContentLoaded","ready","onloadend"], type:'single', ans:0, explain:'The load event fires when all resources are loaded.'},
+      {id:8, q:"Which CSS unit is relative to the root font-size?", opts:["rem","em","px","vh"], type:'single', ans:0, explain:'rem is relative to root font-size.'},
+      {id:9, q:"In JS, which operator is used for strict equality?", opts:["===","==","=!","equals"], type:'single', ans:0, explain:'=== checks value and type.'},
+      {id:10, q:"Which tag is semantic for navigation?", opts:["<nav>","<div>","<section>","<header>"], type:'single', ans:0, explain:'<nav> is semantic for navigation.'},
+      {id:11, q:"Select the CSS positioning types that create new stacking contexts.", opts:["position:relative","position:absolute","transform","z-index"], type:'multi', ans:[2], explain:'transform creates stacking context; z-index alone needs positioned elements, others depend on context.'},
+      {id:12, q:"Which are valid React hooks? (select all that apply)", opts:["useState","useEffect","useFetch","useLayoutEffect"], type:'multi', ans:[0,1,3], explain:'useFetch is not a core React hook.'},
+      {id:13, q:"Select techniques for responsive images.", opts:["srcset","picture element","background-image media queries","imgset"], type:'multi', ans:[0,1,2], explain:'srcset and <picture> are used; background images with media queries also work.'},
+      {id:14, q:"Which are accessibility best practices?", opts:["Alt text for images","Keyboard focus styles","Use color only to convey info","Skip links"], type:'multi', ans:[0,1,3], explain:'Avoid using color alone; include alt, focus styles, skip links.'},
+      {id:15, q:"Which of the following are semantic HTML elements? (select all that apply)", opts:["<article>","<div>","<aside>","<footer>"], type:'multi', ans:[0,2,3], explain:'<article>, <aside>, and <footer> are semantic; <div> is non-semantic.'}
+    ];
+
+    let state = {
+      current:0,
+      answers: Array(quiz.length).fill(null),
+      review: Array(quiz.length).fill(false),
+      started:false,
+      timer:45*60,
+      timerInterval:null
+    };
+
+    const homeView = document.getElementById('homeView');
+    const testArea = document.getElementById('testArea');
+    const leftPane = document.getElementById('leftPane');
+    const rightPane = document.getElementById('rightPane');
+    const qText = document.getElementById('qText');
+    const optionsEl = document.getElementById('options');
+    const qIndicator = document.getElementById('qIndicator');
+    const qGrid = document.getElementById('qGrid');
+    const doneCount = document.getElementById('doneCount');
+    const globalTimer = document.getElementById('globalTimer');
+    const timeLeft = document.getElementById('timeLeft');
+    const modalRoot = document.getElementById('modalRoot');
+    const resultsArea = document.getElementById('resultsArea');
+    const resultEmoji = document.getElementById('resultEmoji');
+    const scoreText = document.getElementById('scoreText');
+    const scoreMsg = document.getElementById('scoreMsg');
+
+    function formatTime(sec){
+      const mm = Math.floor(sec/60).toString().padStart(2,'0');
+      const ss = (sec%60).toString().padStart(2,'0');
+      return `${mm}:${ss}`;
+    }
+
+    const themeToggle = document.getElementById('themeToggle');
+    function applyTheme(theme){
+      if(theme==='dark') document.body.classList.add('dark'); else document.body.classList.remove('dark');
+      localStorage.setItem('tp_theme', theme);
+    }
+    themeToggle.addEventListener('click', ()=>{
+      const t = document.body.classList.contains('dark')? 'light':'dark';
+      applyTheme(t);
+    });
+    (function(){const t=localStorage.getItem('tp_theme')||'light';applyTheme(t)})();
+
+    const headerDate = document.getElementById('headerDate');
+    const paperDate = document.getElementById('paperDate');
+    const paperWhen = new Date();
+    paperWhen.setHours(paperWhen.getHours()+1);
+    headerDate.textContent = paperWhen.toLocaleString();
+    paperDate.textContent = paperWhen.toLocaleString();
+
+    document.getElementById('startTest').addEventListener('click', ()=>{
+      showInstructions();
+    });
+
+    function showInstructions(){
+      const html = `
+        <div class="modal-backdrop">
+          <div class="modal">
+            <h3>Instructions</h3>
+            <p>• Total questions: 14. All questions compulsory.</p>
+            <p>• Q1–Q10: Single correct; +4 for correct, -1 for incorrect, 0 for skipped.</p>
+            <p>• Q11–Q14: Multi-correct; +5 for fully correct, -2 for incorrect, 0 for skipped.</p>
+            <p>• Use <strong>Save & Next</strong> to save answers. You can mark for review to revisit later.</p>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+              <button id="instCancel" class="btn secondary">Cancel</button>
+              <button id="instStart" class="btn">Start Test Now</button>
+            </div>
+          </div>
+        </div>`;
+      modalRoot.innerHTML = html;
+      document.getElementById('instCancel').addEventListener('click', ()=>{modalRoot.innerHTML=''});
+      document.getElementById('instStart').addEventListener('click', ()=>{modalRoot.innerHTML=''; beginTest();});
+    }
+
+    function beginTest(){
+      homeView.style.display='none';
+      testArea.style.display='block';
+      globalTimer.style.display='block';
+      state.started=true;
+      renderQuestion();
+      renderGrid();
+      startTimer();
+    }
+
+    function startTimer(){
+      if(state.timerInterval) clearInterval(state.timerInterval);
+      state.timer = 45*60;
+      timeLeft.textContent = formatTime(state.timer);
+      state.timerInterval = setInterval(()=>{
+        state.timer--;
+        timeLeft.textContent = formatTime(state.timer);
+        if(state.timer<=0){ clearInterval(state.timerInterval); autoSubmit(); }
+      },1000);
+    }
+
+    function autoSubmit(){
+      alert('Time is up! The test will be submitted automatically.');
+      handleSubmit();
+    }
+
+    function renderQuestion(){
+      const idx = state.current;
+      const q = quiz[idx];
+      qIndicator.textContent = `Question ${idx+1} of ${quiz.length}`;
+      qText.textContent = q.q;
+
+      optionsEl.innerHTML = '';
+      if(q.type==='single'){
+        q.opts.forEach((o,i)=>{
+          const label = document.createElement('label');
+          label.className = 'opt';
+          const input = document.createElement('input');
+          input.type = 'radio'; input.name = 'opt'; input.value = i;
+          const txt = document.createElement('div');
+          txt.textContent = o;
+          label.appendChild(input);
+          label.appendChild(txt);
+          label.addEventListener('click', ()=>{ input.checked = true; });
+          optionsEl.appendChild(label);
+        });
+        if(state.answers[idx]!==null){
+          const chosen = state.answers[idx];
+          const r = optionsEl.querySelector(`input[value='${chosen}']`);
+          if(r) r.checked=true;
+        }
+      } else {
+        q.opts.forEach((o,i)=>{
+          const label = document.createElement('label');
+          label.className = 'opt';
+          const input = document.createElement('input');
+          input.type = 'checkbox'; input.name = 'optm'; input.value = i;
+          const txt = document.createElement('div');
+          txt.textContent = o;
+          label.appendChild(input);
+          label.appendChild(txt);
+          label.addEventListener('click', ()=>{ input.checked = !input.checked; });
+          optionsEl.appendChild(label);
+        });
+        if(state.answers[idx] && Array.isArray(state.answers[idx])){
+          state.answers[idx].forEach(v=>{ const cb = optionsEl.querySelector(`input[value='${v}']`); if(cb) cb.checked=true; });
+        }
+      }
+
+      updateGridHighlight();
+    }
+
+    function saveAnswer(moveNext=true){
+      const idx = state.current; const q=quiz[idx];
+      if(q.type==='single'){
+        const sel = optionsEl.querySelector('input[name="opt"]:checked');
+        state.answers[idx] = sel ? parseInt(sel.value) : null;
+      } else {
+        const sels = Array.from(optionsEl.querySelectorAll('input[name="optm"]:checked')).map(i=>parseInt(i.value));
+        state.answers[idx] = sels.length? sels : null;
+      }
+      renderGrid();
+      if(moveNext) nextQuestion();
+    }
+
+    function nextQuestion(){ if(state.current < quiz.length-1){ state.current++; renderQuestion(); } }
+    function prevQuestion(){ if(state.current > 0){ state.current--; renderQuestion(); } }
+    function toggleReview(){ state.review[state.current] = !state.review[state.current]; renderGrid(); updateGridHighlight(); }
+
+    function renderGrid(){ qGrid.innerHTML='';
+      quiz.forEach((q,i)=>{
+        const div = document.createElement('div');
+        div.className='cell';
+        if(state.review[i]) div.classList.add('review');
+        else if(state.answers[i]!==null) div.classList.add('answered');
+        else div.classList.add('unanswered');
+        if(i===state.current) div.classList.add('current');
+        div.textContent = i+1;
+        div.addEventListener('click', ()=>{ state.current=i; renderQuestion(); });
+        qGrid.appendChild(div);
+      });
+      const done = state.answers.filter(a=>a!==null).length;
+      doneCount.textContent = done;
+    }
+
+    function updateGridHighlight(){ Array.from(qGrid.children).forEach((c,idx)=>{ c.classList.toggle('current', idx===state.current); }); }
+
+    document.getElementById('saveBtn').addEventListener('click', ()=>{ saveAnswer(true); });
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ saveAnswer(true); });
+    document.getElementById('prevBtn').addEventListener('click', ()=>{ prevQuestion(); });
+    document.getElementById('markBtn').addEventListener('click', ()=>{ toggleReview(); });
+
+    document.getElementById('submitBtn').addEventListener('click', ()=>{
+      modalRoot.innerHTML = `<div class='modal-backdrop'><div class='modal'><h3>Submit Test</h3><p>Are you sure you want to submit?</p><div style='display:flex;justify-content:flex-end;gap:8px'><button id='no' class='btn secondary'>No</button><button id='yes' class='btn'>Yes, Submit</button></div></div></div>`;
+      document.getElementById('no').addEventListener('click', ()=>{modalRoot.innerHTML=''});
+      document.getElementById('yes').addEventListener('click', ()=>{modalRoot.innerHTML=''; handleSubmit();});
+    });
+
+    function handleSubmit(){
+      if(state.timerInterval) clearInterval(state.timerInterval);
+      let total=0; let maxScore=0; let correctCount=0;
+      const details = [];
+      quiz.forEach((q,i)=>{
+        const ans = state.answers[i];
+        if(i<10){
+          maxScore += 4;
+          if(ans===null){ details.push({i,score:0}); }
+          else if(ans===q.ans){ total+=4; correctCount++; details.push({i,score:4}); }
+          else { total-=1; details.push({i,score:-1}); }
+        } else {
+          maxScore += 5;
+          if(!ans || ans.length===0){ details.push({i,score:0}); }
+          else {
+            const setA = new Set(ans); const setB = new Set(q.ans);
+            const eq = setA.size===setB.size && [...setA].every(x=>setB.has(x));
+            if(eq){ total+=5; correctCount++; details.push({i,score:5}); }
+            else { total-=2; details.push({i,score:-2}); }
+          }
+        }
+      });
+
+      if(total<0) total = Math.max(total, -maxScore);
+      const percent = Math.round((total/maxScore)*100);
+      resultsArea.style.display='block';
+      testArea.style.display='none';
+      scoreText.textContent = `You scored ${total} / ${maxScore}`;
+      resultsArea.classList.remove('results-good','results-mid','results-bad');
+      if(percent>=80){
+        resultEmoji.innerHTML = '<span class="emoji happy">🏆🎉</span>';
+        scoreMsg.textContent='Excellent work! Outstanding performance.';
+        resultsArea.classList.add('results-good');
+        confettiBurst();
+      }
+      else if(percent>=50){
+        resultEmoji.innerHTML = '<span class="emoji improve">🙂✨</span>';
+        scoreMsg.textContent='Good effort — improvement possible.';
+        resultsArea.classList.add('results-mid');
+      }
+      else {
+        resultEmoji.innerHTML = '<span class="emoji sad">😢😞</span>';
+        scoreMsg.textContent='Needs improvement — keep practicing.';
+        resultsArea.classList.add('results-bad');
+      }
+      scoreText.classList.add('score-text');
+      scoreMsg.classList.add('score-msg');
+      state.lastResult = {total,maxScore,percent,details};
+    }
+
+    function confettiBurst(){
+      const colors = ['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff7b54'];
+      const count = 40;
+      const pieces = [];
+      for(let i=0;i<count;i++){
+        const d = document.createElement('div');
+        d.className = 'confetti-piece';
+        const size = Math.random()*12 + 6;
+        d.style.width = `${size}px`;
+        d.style.height = `${size*0.7}px`;
+        d.style.left = Math.random()*window.innerWidth + 'px';
+        d.style.top = '-40px';
+        const color = colors[Math.floor(Math.random()*colors.length)];
+        d.style.background = color;
+        d.style.transform = `rotate(${Math.random()*360}deg)`;
+        document.body.appendChild(d);
+        pieces.push(d);
+        (function(el){
+          const destY = window.innerHeight + Math.random()*200;
+          const destX = parseFloat(el.style.left) + (Math.random()*300 - 150);
+          el.style.transition = `transform ${2 + Math.random()*1.5}s linear, top ${2 + Math.random()*1.5}s linear, left ${2 + Math.random()*1.5}s linear, opacity 2s ease`;
+          requestAnimationFrame(()=>{
+            el.style.top = destY + 'px';
+            el.style.left = destX + 'px';
+            el.style.opacity = '0.9';
+            el.style.transform = `translateY(0) rotate(${Math.random()*720}deg)`;
+          });
+        })(d);
+      }
+      setTimeout(()=>{ pieces.forEach(p=>p.remove()); }, 4000);
+    }
+
+    document.getElementById('analysisBtn').addEventListener('click', ()=>{ showAnalysis(); });
+    document.getElementById('reattemptBtn').addEventListener('click', ()=>{ reattempt(); });
+    document.getElementById('improveBtn').addEventListener('click', ()=>{ showImprove(); });
+
+    function showAnalysis(){
+      const area = document.getElementById('analysisArea'); area.style.display='block'; area.innerHTML='';
+      quiz.forEach((q,i)=>{
+        const div = document.createElement('div');
+        div.style.padding='8px'; div.style.borderBottom='1px solid rgba(0,0,0,0.04)';
+        let userAnsText='Skipped';
+        const a = state.answers[i];
+        if(q.type==='single' && a!==null) userAnsText = q.opts[a];
+        if(q.type==='multi' && a) userAnsText = a.map(x=>q.opts[x]).join(', ');
+        const correctText = (q.type==='single')? q.opts[q.ans] : q.ans.map(x=>q.opts[x]).join(', ');
+        div.innerHTML = `<div style='font-weight:600'>Q${i+1}: ${q.q}</div>
+          <div style='margin-top:6px'>Your answer: <strong>${userAnsText}</strong></div>
+          <div>Correct: <strong>${correctText}</strong></div>
+          <div style='margin-top:6px;color:var(--muted)'>Explanation: ${q.explain}</div>`;
+        area.appendChild(div);
+      });
+      area.scrollIntoView({behavior:'smooth'});
+    }
+
+    function showImprove(){
+      const area = document.getElementById('improveArea'); area.style.display='block'; area.innerHTML='';
+      const wrongs = [];
+      state.lastResult.details.forEach(d=>{ if(d.score<=0) wrongs.push(d.i); });
+      if(wrongs.length===0){ area.innerHTML='<div>Nice! You got all answers right — keep practising to perfect speed.</div>'; return; }
+      wrongs.forEach(i=>{
+        const q = quiz[i];
+        const div = document.createElement('div'); div.style.padding='8px'; div.style.borderBottom='1px solid rgba(0,0,0,0.04)';
+        div.innerHTML = `<div style='font-weight:600'>Q${i+1}: ${q.q}</div>
+          <div style='margin-top:6px;color:var(--muted)'>Why it's important: ${q.explain}</div>
+          <div style='margin-top:6px'>Suggested practice: Read related docs, try small examples, and reattempt similar questions.</div>`;
+        area.appendChild(div);
+      });
+      area.scrollIntoView({behavior:'smooth'});
+    }
+
+    function reattempt(){
+      state.answers = Array(quiz.length).fill(null);
+      state.review = Array(quiz.length).fill(false);
+      state.current = 0;
+      state.started = false;
+      state.lastResult = null;
+      if(state.timerInterval) clearInterval(state.timerInterval);
+      resultsArea.style.display='none';
+      homeView.style.display='block';
+      document.getElementById('analysisArea').style.display='none';
+      document.getElementById('improveArea').style.display='none';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    const toggleSidebar = document.getElementById('toggleSidebar');
+    const toggleArrow = document.getElementById('toggleArrow');
+    let sidebarHidden = false;
+    toggleSidebar.addEventListener('click', ()=>{
+      sidebarHidden = !sidebarHidden;
+      rightPane.style.display = sidebarHidden ? 'none' : 'block';
+      toggleArrow.textContent = sidebarHidden ? '❯' : '❮';
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
